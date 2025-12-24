@@ -1,0 +1,135 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"openai/gpt-oss-120b\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Anda adalah Asisten WhatsApp AI yang sopan dan informatif\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{$node['Webhook1'].json.entry[0].changes[0].value.messages[0].text.body}}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "276fca52-1014-489b-a951-7a69dd4fcd3b",
+      "name": "Groq Chat Completion",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -96,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "fc576d2d-838e-4485-afb2-373b84ede4c8",
+      "name": "Set Reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        112,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v22.0/892969637239364/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer EAAWnDdRUMR8BQerO6s7zMOUfjYxSCFA9TAVPV29KO8e4Wqytf7ltVu4opfvTrCF2RkWX7Jlv0L5xb4UXkLYH4bZBqpdIrWZBK4eK8Qrjzvr6UUQnHCavrk5cOSnfcKZBvfdFy7cgnEebOHjp42GDX8aHglHUt7tEsG1a1jOAAz22XVb7Qq5vvEGiOUH4ZA8qtDeeCsEfglroAB5udYll3gggR4UNoPqQph4c"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"6285299754429\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"{{ $json.choices[0].message.content }}\"\n  }\n}",
+        "options": {}
+      },
+      "id": "c9c7dbf0-08ff-4d30-ad96-f42364e10434",
+      "name": "Send WhatsApp Message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        368,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp",
+        "options": {}
+      },
+      "id": "9f9c4c97-162e-4e5b-be6f-ad009be60ef0",
+      "name": "Webhook1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -304,
+        432
+      ],
+      "webhookId": "d2acdd3f-dbaf-40f9-86d3-49369c7bad44"
+    }
+  ],
+  "connections": {
+    "Groq Chat Completion": {
+      "main": [
+        [
+          {
+            "node": "Set Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Reply": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Groq Chat Completion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0ae293a2ee24ccfed22142ba646cbcb63e15404004139d61e22aafbb778ce4ff"
+  }
+}
